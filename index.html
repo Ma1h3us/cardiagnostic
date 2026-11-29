@@ -172,12 +172,15 @@ async function viaBLE(){
  const pick=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xFFF0,0xFFE0,0x18F0,"e7810a71-73ae-499d-8c15-faa9aef0c3f2"]});
  const wait=new Promise((_,no)=>setTimeout(()=>no(new Error("Nem jelent meg az eszközválasztó ablak."+(window.top!==window?" Az oldal beágyazott nézetben fut, ez blokkolhatja a Bluetooth-t.":"")+" Ellenőrizd: iPad Beállítások, Bluefy, Bluetooth be van kapcsolva.")),45000));
  const d=await Promise.race([pick,wait]);
- const s=await d.gatt.connect();let rx,tx;
+ log("kiválasztott eszköz: "+(d.name||"névtelen"),"· ");
+ log("csatlakozás az eszközhöz…","· ");
+ const s=await d.gatt.connect();
+ log("kapcsolódva, adatcsatorna keresése…","· ");let rx,tx;
  for(const sv of await s.getPrimaryServices()){
   const cs=await sv.getCharacteristics();
   const n=cs.find(c=>c.properties.notify),w=cs.find(c=>c.properties.write||c.properties.writeWithoutResponse);
   if(n&&w){rx=n;tx=w;break}}
- if(!rx)throw new Error("Nem találtam adatcsatornát az adapteren.");
+ if(!rx)throw new Error("Nem találtam adatcsatornát ezen az eszközön ("+(d.name||"névtelen")+"). Biztosan az OBD adaptert választottad?");
  const link=makeLink(async t=>{const b=new TextEncoder().encode(t);
   for(let i=0;i<b.length;i+=20){const p=b.slice(i,i+20);
    if(tx.properties.writeWithoutResponse)await tx.writeValueWithoutResponse(p);else await tx.writeValue(p)}},
@@ -232,7 +235,7 @@ function setUI(on){$("#conn").hidden=on;$("#act").hidden=!on}
 async function run(fn){
  if(busy)return;busy=true;showErr("");
  document.querySelectorAll("button").forEach(b=>b.disabled=true);
- try{await fn()}catch(e){if(e.name!=="NotFoundError")showErr(e.message||String(e))}
+ try{await fn()}catch(e){if(e.name!=="NotFoundError")showErr((e.name&&e.name!=="Error"?e.name+": ":"")+(e.message||String(e)))}
  busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false);gate()}
 
 async function connect(kind){
