@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CLA 220 diagnosztika</title>
+<title>CLA 220 d diagnosztika</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@700&display=swap">
 <style>
-:root{--bg:#e8edf3;--surf:#fff;--ink:#0f1b2d;--mute:#51627a;--line:#cfd8e3;--acc:#00707d;--accbg:#dcf3f4;--ok:#177a4c;--bad:#b3261e;--glow:#cfe9ee;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--surf:#121c2e;--ink:#e6eef8;--mute:#8fa3bb;--line:#223250;--acc:#3de0d0;--accbg:#0f2a33;--ok:#5be0a0;--bad:#ff6f6f;--glow:#12384a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1220;--surf:#121c2e;--ink:#e6eef8;--mute:#8fa3bb;--line:#223250;--acc:#3de0d0;--accbg:#0f2a33;--ok:#5be0a0;--bad:#ff6f6f;--glow:#12384a;color-scheme:dark}
+:root{--bg:#0c0713;--surf:#160f22;--ink:#f0eafb;--mute:#a698c0;--line:#2d2141;--acc:#b36bff;--accbg:#25153a;--ok:#7ee6b0;--bad:#ff4d6d;--glow:#2b1055;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0713;--surf:#160f22;--ink:#f0eafb;--mute:#a698c0;--line:#2d2141;--acc:#b36bff;--accbg:#25153a;--ok:#7ee6b0;--bad:#ff4d6d;--glow:#2b1055;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0713;--surf:#160f22;--ink:#f0eafb;--mute:#a698c0;--line:#2d2141;--acc:#b36bff;--accbg:#25153a;--ok:#7ee6b0;--bad:#ff4d6d;--glow:#2b1055;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(90% 420px at 50% 0,var(--glow),transparent) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 "Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -78,12 +78,45 @@ button small{font-weight:500}
 .mod{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .msg,pre{border-radius:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#egg{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);text-align:center;padding:24px;cursor:pointer}
+#egg b{font:800 clamp(56px,16vw,120px)/1 "JetBrains Mono",ui-monospace,monospace;color:var(--acc);text-shadow:0 0 30px var(--acc)}
+#egg p{margin:0;max-width:32ch;color:var(--mute)}
+#egg .big{font-size:20px;font-weight:800;color:var(--ink)}
+.g path{fill:none;stroke-linecap:round}
+.g .r{stroke:var(--bad);stroke-width:10;opacity:.75}
+.g line{stroke:var(--mute);stroke-width:2}
+.g line.mj{stroke:var(--ink);stroke-width:3}
+.g text{fill:var(--mute);font:700 11px "JetBrains Mono",ui-monospace,monospace;text-anchor:middle}
+.nd{transform-origin:100px 100px;transition:transform .25s linear}
+.g .nd path{stroke:var(--bad);stroke-width:4;filter:drop-shadow(0 0 4px var(--bad))}
+.hub{fill:var(--surf);stroke:var(--bad);stroke-width:3}
+.n{top:60%}
+.n b{font-size:34px}
+.tile.warn{border-color:var(--bad);box-shadow:0 0 14px -2px var(--bad)}
+.al{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.al input{width:72px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+@media (orientation:portrait){main{max-width:720px}}
+@media (orientation:landscape){
+main{max-width:1100px}
+#act .btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+#live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:0 18px;align-items:center}
+#live .btns,#live .al,#live .note{grid-column:1/-1}
+#live .gs{display:contents}
+#live .g:first-child{order:1}
+#live .tiles{order:2;margin:0}
+#live .g:last-child{order:3}
+#live .note{order:5}
+}
+.accbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 0}
+.accbox b{font:800 clamp(64px,22vw,140px)/1 "JetBrains Mono",ui-monospace,monospace;color:var(--acc);text-shadow:0 0 30px var(--acc)}
+.accbox span{color:var(--mute)}
+a{color:var(--acc)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><h1>CLA 220 diagnosztika</h1><div class="st" id="st"><i></i><span id="stt">Nincs kapcsolat</span></div></header>
+<header><h1>CLA 220 d diagnosztika</h1><div class="st" id="st"><i></i><span id="stt">Nincs kapcsolat</span></div></header>
 <div id="err" class="msg bad" hidden></div>
 
 <section id="conn">
@@ -99,6 +132,10 @@ button small{font-weight:500}
 <div class="btns">
 <button class="p" id="bRead">Hibakódok olvasása</button>
 <button id="bLive">Élő adatok<small>Fordulatszám, sebesség, hűtővíz, terhelés és más értékek</small></button>
+<button id="bRdy">Autó állapota<small>Alvázszám, hibajelző lámpa, készenléti tesztek</small></button>
+<button id="bFz">Fagyasztott adatok<small>Mik voltak az értékek, amikor a hiba keletkezett</small></button>
+<button id="bHist">Előzmények<small>Korábbi hibakód-olvasások dátummal</small></button>
+<button id="bAcc">0–100 mérő<small>Gyorsulásmérés, csak zárt pályán</small></button>
 <button id="bMods">Mercedes modulok<small>Váltó, ABS/ESP, légzsák és más vezérlők hibakódjai (a keresés kb. 1–2 perc)</small></button>
 <button class="d" id="bClr">Hibakódok törlése<small>Törlés után a készenléti tesztek is újraindulnak.</small></button>
 <button id="bOff">Kapcsolat bontása</button>
@@ -114,12 +151,22 @@ button small{font-weight:500}
 <p class="note">A program a modulokat csak olvassa, nem töröl és nem kódol. A nevet csak a motor- és váltóvezérlőnél tudom biztosan, a többit az első autós próba után nevezzük el.</p>
 </section>
 
+<section id="acc" hidden>
+<div class="btns"><button id="bAccBack">Vissza</button></div>
+<div class="accbox"><b id="accT">0.00</b><span id="accS"></span></div>
+<p class="note">Csak zárt pályán használd, vagy ha más kezeli az iPadet. Közúton a vezetésre figyelj. Az eredmény tájékoztató jellegű, az adapter lekérdezési sebessége korlátozza a pontosságot.</p>
+</section>
+
 <section id="live" hidden>
 <div class="btns"><button id="bBack">Vissza</button></div>
+<label class="al">Hűtővíz-riasztás e fölött: <input id="thr" type="number" value="105" min="60" max="130"> °C (üresen: ki)</label>
+<div class="btns"><button id="bRec">Rögzítés indítása</button><button id="bRecCp" hidden>Napló másolása (CSV)</button></div>
 <div class="gs" id="gs"></div>
 <div class="tiles" id="tl"></div>
 <p class="note">Nem minden autó adja meg az összes értéket. Amit az autó nem támogat, azt a program halványan jelzi.</p>
 </section>
+
+<div id="egg" hidden><p class="big">AMG mód</p><b id="eggn">0</b><p>fordulat/perc</p><p id="eggm"></p><p>Koppints a bezáráshoz.</p></div>
 
 <details><summary>Adapterforgalom</summary><pre id="log"></pre></details>
 </main>
@@ -156,7 +203,8 @@ P0562:"Alacsony rendszerfeszültség",
 P0606:"Vezérlő processzorhiba",
 P2002:"Részecskeszűrő (DPF) hatásfoka a határérték alatt",
 P2463:"Részecskeszűrő (DPF) túl sok koromlerakódás",
-U0100:"Megszakadt a kommunikáció a motorvezérlővel"};
+U0100:"Megszakadt a kommunikáció a motorvezérlővel",
+P0011:"Vezérműtengely időzítése túl előrehúzott (1. sor)",P0012:"Vezérműtengely időzítése túl késleltetett (1. sor)",P0045:"Turbó töltőnyomás-szabályozó áramköri hiba",P0102:"Levegőtömeg-mérő jele túl alacsony",P0103:"Levegőtömeg-mérő jele túl magas",P0106:"Szívócső-nyomásérzékelő jele tartományon kívül",P0110:"Szívólevegő-hőmérséklet jeladó áramköri hiba",P0115:"Hűtőfolyadék-hőmérséklet jeladó áramköri hiba",P0117:"Hűtőfolyadék-hőmérséklet jeladó jele túl alacsony",P0118:"Hűtőfolyadék-hőmérséklet jeladó jele túl magas",P0120:"Fojtószelep-állás jeladó áramköri hiba",P0130:"Lambda-szonda áramköri hiba (1. sor, 1. szonda)",P0133:"Lambda-szonda lassú reagálású (1. sor, 1. szonda)",P0135:"Lambda-szonda fűtésének hibája (1. sor, 1. szonda)",P0141:"Lambda-szonda fűtésének hibája (1. sor, 2. szonda)",P0170:"Keverékképzési hiba (1. sor)",P0174:"Túl szegény keverék (2. sor)",P0175:"Túl dús keverék (2. sor)",P0201:"Befecskendező áramköri hiba, 1. henger",P0202:"Befecskendező áramköri hiba, 2. henger",P0203:"Befecskendező áramköri hiba, 3. henger",P0204:"Befecskendező áramköri hiba, 4. henger",P0217:"A motor túlmelegedett",P0237:"Töltőnyomás-érzékelő jele túl alacsony",P0238:"Töltőnyomás-érzékelő jele túl magas",P0243:"Turbó szelepvezérlés (wastegate) hiba",P0325:"Kopogásérzékelő áramköri hiba",P0336:"Főtengely-jeladó jele tartományon kívül",P0341:"Vezérműtengely-jeladó jele tartományon kívül",P0351:"Gyújtótekercs áramköri hiba, 1. henger",P0352:"Gyújtótekercs áramköri hiba, 2. henger",P0353:"Gyújtótekercs áramköri hiba, 3. henger",P0354:"Gyújtótekercs áramköri hiba, 4. henger",P0402:"Túl nagy EGR-áramlás",P0430:"A katalizátor hatásfoka a határérték alatt (2. sor)",P0440:"Üzemanyagpárolgás-szabályozó (EVAP) hiba",P0441:"EVAP öblítőáram hibás",P0456:"EVAP nagyon kis szivárgás",P0500:"Sebességjeladó hiba",P0506:"Az alapjárati fordulatszám túl alacsony",P0507:"Az alapjárati fordulatszám túl magas",P0571:"Fékkapcsoló áramköri hiba",P0601:"Vezérlő belső memóriahiba",P0602:"Vezérlő programozási hiba",P0620:"Generátor vezérlőáramköri hiba",P0630:"Az alvázszám nincs beprogramozva",P0700:"Váltóvezérlő hiba",P0715:"Váltó bemeneti fordulatszám-jeladó hiba",P0730:"Hibás áttételi arány a váltóban",U0101:"Megszakadt a kommunikáció a váltóvezérlővel",U0121:"Megszakadt a kommunikáció az ABS-vezérlővel",U0140:"Megszakadt a kommunikáció a karosszéria-vezérlővel",U0155:"Megszakadt a kommunikáció a műszerfallal"};
 const AREA={P:"Motor és hajtáslánc",C:"Alváz",B:"Karosszéria",U:"Hálózat"};
 
 function makeLink(write,close){
@@ -215,6 +263,9 @@ function sim(){
    else if(c==="0100")r="41 00 BE 3F A8 13";
    else if(c==="03")r=fmt("43",codes);
    else if(c==="07")r=fmt("47",pend);
+   else if(/^02[0-9A-F]{2}(00)?$/.test(c)){const k=c.slice(2,4),f=LIVE[k];r=c==="0202"?"4202000301":(f?("42"+k+"00"+f().map(hex2).join("")).toUpperCase():"NO DATA")}
+   else if(c==="0101")r="41 01 82 07 E5 24";
+   else if(c==="0902")r="490201"+[..."WDD1173431J000001"].map(ch=>ch.charCodeAt(0).toString(16)).join("").toUpperCase();
    else if(c.startsWith("ATSH"))hdr=c.slice(4);
    else if(c==="3E00"){r=({"7E0":1,"7E1":1,"7B0":1})[hdr]?(parseInt(hdr,16)+8).toString(16).toUpperCase()+"027E00":"NO DATA"}
    else if(c==="1902FF"){r="5902FF"+(({"7E0":"03010009","7B0":"41231128"})[hdr]||"")}
@@ -258,7 +309,7 @@ async function connect(kind){
 function group(title,list){
  let h="<h2>"+title+"</h2>";
  if(!list.length)return h+'<div class="ok">Nincs hibakód.</div>';
- return h+list.map(c=>'<div class="dtc"><b>'+c+"</b><div>"+(NAMES[c]||"Ehhez a kódhoz még nincs leírás. Keresd meg a kódot.")+"</div><span>"+AREA[c[0]]+"</span></div>").join("")}
+ return h+list.map(c=>'<div class="dtc"><b>'+c+"</b><div>"+(NAMES[c]||'Nincs leírás. <a href="https://www.google.com/search?q=Mercedes+CLA+'+c+'" target="_blank" rel="noopener">Keresés</a>')+"</div><span>"+AREA[c[0]]+"</span></div>").join("")}
 
 async function readOne(cmd,tag){
  const r=await ask(cmd,15000);
@@ -271,7 +322,9 @@ async function readOne(cmd,tag){
 
 async function readCodes(){
  const a=await readOne("03","43"),b=await readOne("07","47");
- $("#out").innerHTML=group("Tárolt hibakódok",a)+group("Függőben lévő hibakódok",b)}
+ try{const H=JSON.parse(localStorage.getItem("hist")||"[]");H.unshift({t:new Date().toLocaleString("hu-HU"),a,b});localStorage.setItem("hist",JSON.stringify(H.slice(0,20)))}catch(e){}
+ window.CP="Tárolt hibakódok: "+(a.join(", ")||"nincs")+"\nFüggőben lévő: "+(b.join(", ")||"nincs");
+ $("#out").innerHTML=group("Tárolt hibakódok",a)+group("Függőben lévő hibakódok",b)+'<div class="btns" style="margin-top:14px"><button id="bCp">Hibakódok másolása</button></div>'}
 
 async function disc(){try{await tr.close()}catch(e){}tr=null;setUI(false);setStatus("Nincs kapcsolat");$("#out").innerHTML=""}
 
@@ -287,7 +340,7 @@ $("#bClr").onclick=()=>{
  run(async()=>{const r=await ask("04",10000);if(!/44/.test(r))throw new Error("Az autó nem fogadta el a törlést (gyújtás bekapcsolva, motor leállítva?).");await readCodes()})};
 
 const PIDS=[
-{k:"0C",n:"Fordulatszám",u:"1/perc",max:7000,hot:6000,g:1,f:(a,b)=>(a*256+b)/4},
+{k:"0C",n:"Fordulatszám",u:"1/perc",max:6000,hot:4800,g:1,f:(a,b)=>(a*256+b)/4},
 {k:"0D",n:"Sebesség",u:"km/h",max:260,g:1,f:a=>a},
 {k:"05",n:"Hűtőfolyadék",u:"°C",max:130,f:a=>a-40},
 {k:"04",n:"Motorterhelés",u:"%",max:100,f:a=>a*100/255},
@@ -295,21 +348,35 @@ const PIDS=[
 {k:"11",n:"Fojtószelep",u:"%",max:100,f:a=>a*100/255},
 {k:"0B",n:"Szívócső-nyomás",u:"kPa",max:300,f:a=>a},
 {k:"5C",n:"Olajhőmérséklet",u:"°C",max:150,f:a=>a-40},
+{k:"5E",n:"Fogyasztás",u:"l/h",max:30,d:1,f:(a,b)=>(a*256+b)/20},
 {k:"42",n:"Fedélzeti feszültség",u:"V",max:16,d:1,f:(a,b)=>(a*256+b)/1000}];
 const C=2*Math.PI*52;
 let live=false,loopP=null;
 
+const pt=(v,m,r)=>{const a=(135+270*v/m)*Math.PI/180;return[(100+r*Math.cos(a)).toFixed(1),(100+r*Math.sin(a)).toFixed(1)]};
+function dial(p){
+ const m=p.max,rp=p.k==="0C",st=rp?500:20,dv=rp?1000:1,arc=`M${pt(0,m,86)} A86 86 0 1 1 ${pt(m,m,86)}`;
+ let s=`<div class="g"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="t" d="${arc}" pathLength="100"/>`;
+ if(p.hot)s+=`<path class="r" d="M${pt(p.hot,m,86)} A86 86 0 0 1 ${pt(m,m,86)}"/>`;
+ s+=`<path class="v" id="a${p.k}" d="${arc}" pathLength="100" stroke-dasharray="0 100"/>`;
+ for(let v=0,i=0;v<=m;v+=st,i++){const mj=i%2===0,a=pt(v,m,mj?64:70),b=pt(v,m,78),l=pt(v,m,50);
+  s+=`<line class="${mj?"mj":""}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  if(mj)s+=`<text x="${l[0]}" y="${l[1]}" dy=".35em">${v/dv}</text>`}
+ return s+`<g class="nd" id="n${p.k}" style="transform:rotate(135deg)"><path d="M100 100 L170 100"/></g><circle class="hub" cx="100" cy="100" r="9"/></svg><div class="n"><b id="v${p.k}">–</b><span>${p.u}</span></div><div class="l">${p.n}</div></div>`}
+let ac=null,lastB=0;
+function beep(){if(!ac||Date.now()-lastB<2500)return;lastB=Date.now();try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
 function buildLive(){
- $("#gs").innerHTML=PIDS.filter(p=>p.g).map(p=>`<div class="g"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52" stroke-dasharray="${C*.75} ${C}" transform="rotate(135 60 60)"/><circle class="v" id="a${p.k}" cx="60" cy="60" r="52" stroke-dasharray="0 ${C}" transform="rotate(135 60 60)"/></svg><div class="n"><b id="v${p.k}">–</b><span>${p.u}</span></div><div class="l">${p.n}</div></div>`).join("");
+ $("#gs").innerHTML=PIDS.filter(p=>p.g).map(dial).join("");
  $("#tl").innerHTML=PIDS.filter(p=>!p.g).map(p=>`<div class="tile" id="t${p.k}"><span class="l">${p.n}</span><b id="v${p.k}">–</b><i><u id="a${p.k}"></u></i></div>`).join("")}
 
 function put(p,val){
- const el=$("#v"+p.k),a=$("#a"+p.k),t=$("#t"+p.k);
+ const el=$("#v"+p.k),a=$("#a"+p.k),t=$("#t"+p.k);cur[p.k]=val;
  if(val==null){el.textContent="–";if(t)t.classList.add("off");return}
  if(t)t.classList.remove("off");
  const fr=Math.max(0,Math.min(1,val/p.max)),s=p.d?val.toFixed(p.d):String(Math.round(val));
  el.textContent=p.g?s:s+" "+p.u;
- if(p.g){a.setAttribute("stroke-dasharray",`${C*.75*fr} ${C}`);a.classList.toggle("hot",!!p.hot&&val>p.hot)}
+ if(p.k==="05"){const th=parseFloat($("#thr").value),w=th>0&&val>th;t.classList.toggle("warn",w);if(w)beep()}
+ if(p.g){a.setAttribute("stroke-dasharray",`${fr*100} 100`);$("#n"+p.k).style.transform=`rotate(${135+270*fr}deg)`;a.classList.toggle("hot",!!p.hot&&val>p.hot)}
  else a.style.width=fr*100+"%"}
 
 async function liveLoop(){
@@ -328,8 +395,8 @@ async function liveLoop(){
  }catch(e){showErr(e.message||String(e))}
  live=false}
 
-$("#bLive").onclick=()=>{showErr("");$("#act").hidden=true;$("#live").hidden=false;buildLive();loopP=liveLoop()};
-$("#bBack").onclick=async()=>{live=false;await loopP;$("#live").hidden=true;$("#act").hidden=false};
+$("#bLive").onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}showErr("");$("#act").hidden=true;$("#live").hidden=false;buildLive();loopP=liveLoop()};
+$("#bBack").onclick=async()=>{if(rec&&!rec.done)$("#bRec").click();live=false;await loopP;$("#live").hidden=true;$("#act").hidden=false};
 
 const MODN={"7E0":"Motorvezérlő","7E1":"Váltóvezérlő"};
 let scanning=false,scanP=null,mods=[];
@@ -359,13 +426,77 @@ async function readMod(m){
   h=clean(await ask("1800FF00",10000));
   if(h.startsWith("58")){h=h.slice(4);for(let i=0;i+6<=h.length;i+=6)out.push([dtc(h.substr(i,4)),parseInt(h.substr(i+4,2),16)])}
   else throw new Error("A modul ("+m.req+") nem válaszolt a hibakód-lekérdezésre. A napló segít kideríteni, miért.")}
- $("#mo").innerHTML="<h2>"+(MODN[m.req]||"Modul "+m.req)+" – hibakódok</h2>"+(out.length?out.map(([c,s])=>'<div class="dtc"><b>'+c+"</b><div>"+(NAMES[c.slice(0,5)]||"Gyártóspecifikus kód, leírás nincs az adatbázisban.")+"</div><span>"+(s&1?"Aktív":"Tárolt")+"</span></div>").join(""):'<div class="ok">Nincs hibakód.</div>')}
+ let id="";
+ for(const q of ["F187","F189","F18C"]){try{const x=clean(await ask("22"+q,6000));if(x.startsWith("62"+q)){let s="";for(let i=6;i<x.length;i+=2){const c=parseInt(x.substr(i,2),16);if(c>31&&c<127)s+=String.fromCharCode(c)}if(s)id+=`<div class="dtc"><b>ID</b><div>${s}</div><span>${{F187:"Alkatrészszám",F189:"Szoftver",F18C:"Sorozatszám"}[q]}</span></div>`}}catch(e){}}
+ $("#mo").innerHTML="<h2>"+(MODN[m.req]||"Modul "+m.req)+" – hibakódok</h2>"+(out.length?out.map(([c,s])=>'<div class="dtc"><b>'+c+"</b><div>"+(NAMES[c.slice(0,5)]||'Gyártóspecifikus kód. <a href="https://www.google.com/search?q=Mercedes+CLA+'+c.slice(0,5)+'" target="_blank" rel="noopener">Keresés</a>')+"</div><span>"+(s&1?"Aktív":"Tárolt")+"</span></div>").join(""):'<div class="ok">Nincs hibakód.</div>')+(id?"<h2>Azonosítók</h2>"+id:"")}
 
 async function normal(){for(const c of ["ATAR","ATSH7DF","ATH0"])await ask(c,3000)}
 
 $("#bMods").onclick=()=>{showErr("");$("#act").hidden=true;$("#mods").hidden=false;$("#ml").innerHTML="";$("#mo").innerHTML="";scanP=scanMods()};
 $("#bMBack").onclick=async()=>{scanning=false;await scanP;try{await normal()}catch(e){}$("#mods").hidden=true;$("#act").hidden=false};
 $("#ml").onclick=e=>{const b=e.target.closest("button");if(b)run(()=>readMod(mods[+b.dataset.i]))};
+
+let taps=0,tapT=0,eggT=null;
+function egg(){
+ const e=$("#egg"),n=$("#eggn"),m=$("#eggm");let r=0,up=true;
+ e.hidden=false;m.textContent="AMG mód aktiválva…";clearInterval(eggT);
+ eggT=setInterval(()=>{
+  r+=up?280:-420;
+  if(r>=6500){r=6500;up=false;m.textContent="Hűha, ez már majdnem egy 45-ös!"}
+  if(r<=0){r=0;clearInterval(eggT);m.textContent="Vicc volt: a CLA 220 marad CLA 220. 😄"}
+  n.textContent=r},45)}
+$("#egg").onclick=()=>{clearInterval(eggT);$("#egg").hidden=true};
+$("h1").onclick=()=>{const t=Date.now();taps=t-tapT<900?taps+1:1;tapT=t;if(taps>=7){taps=0;egg()}};
+
+async function state(){
+ const r=parse(await ask("0101",8000));
+ if(!r.startsWith("4101"))throw new Error("Az autó nem adta meg az állapotát.");
+ const b=[0,1,2,3].map(i=>parseInt(r.substr(4+2*i,2),16)),dz=b[1]&8;
+ const nm=["Gyújtáskihagyás","Üzemanyagrendszer","Egyéb alkatrészek"].concat(dz?["NMHC katalizátor","NOx/SCR utókezelés","—","Feltöltőnyomás","—","Kipufogógáz-szenzor","Részecskeszűrő (DPF)","EGR/VVT"]:["Katalizátor","Fűtött katalizátor","EVAP rendszer","Másodlagos levegő","Klíma-hűtőközeg","Lambda-szonda","Lambda-szonda fűtés","EGR/VVT"]);
+ const row=(n,ok)=>`<div class="dtc"><b>${ok?"✓":"…"}</b><div>${n}</div><span>${ok?"Kész":"Nem kész"}</span></div>`;
+ let vin="";
+ try{const v=parse(await ask("0902",10000)).slice(-34);for(let i=0;i<v.length;i+=2)vin+=String.fromCharCode(parseInt(v.substr(i,2),16));if(!/^[A-Z0-9]{17}$/.test(vin))vin=""}catch(e){}
+ let h="<h2>Autó állapota</h2>"+`<div class="dtc"><b>${b[0]&128?"MIL":"OK"}</b><div>Hibajelző lámpa: ${b[0]&128?"ég":"nem ég"}<br>Tárolt hibák száma: ${b[0]&127}${vin?"<br>Alvázszám: "+vin:""}</div><span>Állapot</span></div>`;
+ for(let i=0;i<3;i++)if(b[1]>>i&1)h+=row(nm[i],!(b[1]>>(i+4)&1));
+ for(let i=0;i<8;i++)if(b[2]>>i&1)h+=row(nm[3+i],!(b[3]>>i&1));
+ $("#out").innerHTML=h}
+$("#bRdy").onclick=()=>run(state);
+$("main").addEventListener("click",e=>{const b=e.target.closest("#bCp");if(b)Promise.resolve().then(()=>navigator.clipboard.writeText(window.CP||"")).then(()=>{b.firstChild.textContent="Másolva ✓"}).catch(()=>showErr("A másolás nem sikerült."))});
+
+let rec=null,recI=null,cur={},accOn=false,accP=null;
+async function frz(){
+ const r=parse(await ask("0202",8000));
+ if(!r.startsWith("4202"))throw new Error("Nincs tárolt fagyasztott adat. Előbb olvass hibakódot.");
+ const c=dtc(r.substr(6,4));
+ let h="<h2>Fagyasztott adatok</h2>"+`<div class="dtc"><b>${c}</b><div>${NAMES[c]||"A hibát kiváltó kód"}</div><span>Kiváltó hiba</span></div>`;
+ for(const p of PIDS.slice(0,6)){try{const x=parse(await ask("02"+p.k+"00",6000));
+  if(x.startsWith("42"+p.k)){const v=p.f(parseInt(x.substr(6,2),16),parseInt(x.substr(8,2),16)||0);
+   h+=`<div class="dtc"><b>${p.d?v.toFixed(p.d):Math.round(v)}</b><div>${p.n}</div><span>${p.u}</span></div>`}}catch(e){}}
+ $("#out").innerHTML=h}
+function hist(){
+ let H=[];try{H=JSON.parse(localStorage.getItem("hist")||"[]")}catch(e){}
+ $("#out").innerHTML="<h2>Korábbi olvasások</h2>"+(H.length?H.map(x=>`<div class="dtc"><b>${x.a.length}</b><div>${x.a.join(", ")||"nincs hibakód"}${x.b.length?"<br>Függőben: "+x.b.join(", "):""}</div><span>${x.t}</span></div>`).join(""):'<div class="ok">Még nincs mentett olvasás.</div>')}
+async function accLoop(){
+ accOn=true;let st=0,t0=0;const T=$("#accT"),S=$("#accS");T.textContent="0.00";S.textContent="Állj meg, aztán indulj";
+ try{while(accOn){
+  const h=parse(await tr.send("010D1",2000)),v=h.startsWith("410D")?parseInt(h.substr(4,2),16):null;
+  if(v==null)continue;
+  const n=performance.now();
+  if(st===0||st===3){if(v===0){st=1;S.textContent="Indulhat"}}
+  else if(st===1){if(v>0){st=2;t0=n}}
+  else if(st===2){T.textContent=((n-t0)/1000).toFixed(2);if(v>=100){st=3;S.textContent="100 km/h elérve. Állj meg az újrapróbához."}}}
+ }catch(e){showErr(e.message||String(e))}
+ accOn=false}
+$("#bFz").onclick=()=>run(frz);
+$("#bHist").onclick=hist;
+$("#bAcc").onclick=()=>{showErr("");try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}$("#act").hidden=true;$("#acc").hidden=false;accP=accLoop()};
+$("#bAccBack").onclick=async()=>{accOn=false;await accP;$("#acc").hidden=true;$("#act").hidden=false};
+$("#bRec").onclick=()=>{
+ if(rec&&!rec.done){clearInterval(recI);rec.done=1;$("#bRec").firstChild.textContent="Rögzítés indítása";$("#bRecCp").hidden=false;return}
+ rec={t0:Date.now(),rows:[["mp",...PIDS.map(p=>p.n)]]};
+ $("#bRecCp").hidden=true;$("#bRecCp").firstChild.textContent="Napló másolása (CSV)";$("#bRec").firstChild.textContent="Rögzítés leállítása";
+ recI=setInterval(()=>rec.rows.push([Math.round((Date.now()-rec.t0)/1000),...PIDS.map(p=>cur[p.k]==null?"":Math.round(cur[p.k]*10)/10)]),1000)};
+$("#bRecCp").onclick=e=>{const b=e.currentTarget;Promise.resolve().then(()=>navigator.clipboard.writeText(rec.rows.map(r=>r.join(";")).join("\n"))).then(()=>{b.firstChild.textContent="Másolva ✓"}).catch(()=>showErr("A másolás nem sikerült."))};
 
 function gate(){
  if(!navigator.bluetooth){$("#bBle").disabled=true;$("#hBle").textContent="Ebben a böngészőben nem elérhető. iPhone-on használd a Bluefy böngészőt."}
