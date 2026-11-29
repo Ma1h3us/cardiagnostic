@@ -169,14 +169,18 @@ function makeLink(write,close){
    write(cmd+"\r").catch(e=>{clearTimeout(tm);res=null;no(e)})})}}}
 
 async function viaBLE(){
- const pick=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xFFF0,0xFFE0,0x18F0,"e7810a71-73ae-499d-8c15-faa9aef0c3f2"]});
+ window.STEP="eszközválasztó";
+ const SV=["0000fff0-0000-1000-8000-00805f9b34fb","0000ffe0-0000-1000-8000-00805f9b34fb","000018f0-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2"];
+ const pick=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV});
  const wait=new Promise((_,no)=>setTimeout(()=>no(new Error("Nem jelent meg az eszközválasztó ablak."+(window.top!==window?" Az oldal beágyazott nézetben fut, ez blokkolhatja a Bluetooth-t.":"")+" Ellenőrizd: iPad Beállítások, Bluefy, Bluetooth be van kapcsolva.")),45000));
  const d=await Promise.race([pick,wait]);
  log("kiválasztott eszköz: "+(d.name||"névtelen"),"· ");
  log("csatlakozás az eszközhöz…","· ");
- const s=await d.gatt.connect();
+ window.STEP="csatlakozás";const s=await d.gatt.connect();window.STEP="szolgáltatások";
  log("kapcsolódva, adatcsatorna keresése…","· ");let rx,tx;
- for(const sv of await s.getPrimaryServices()){
+ const svcs=[];
+ for(const u of SV){try{svcs.push(await s.getPrimaryService(u))}catch(e){log("szolgáltatás "+u.slice(4,8)+": "+(e.message||e),"· ")}}
+ for(const sv of svcs){window.STEP="jellemzők";
   const cs=await sv.getCharacteristics();
   const n=cs.find(c=>c.properties.notify),w=cs.find(c=>c.properties.write||c.properties.writeWithoutResponse);
   if(n&&w){rx=n;tx=w;break}}
@@ -186,7 +190,7 @@ async function viaBLE(){
    if(tx.properties.writeWithoutResponse)await tx.writeValueWithoutResponse(p);else await tx.writeValue(p)}},
   ()=>d.gatt.disconnect());
  const dec=new TextDecoder();
- await rx.startNotifications();
+ window.STEP="értesítések";await rx.startNotifications();window.STEP="";
  rx.addEventListener("characteristicvaluechanged",e=>link.feed(dec.decode(e.target.value)));
  return link}
 
@@ -235,7 +239,7 @@ function setUI(on){$("#conn").hidden=on;$("#act").hidden=!on}
 async function run(fn){
  if(busy)return;busy=true;showErr("");
  document.querySelectorAll("button").forEach(b=>b.disabled=true);
- try{await fn()}catch(e){if(e.name!=="NotFoundError")showErr((e.name&&e.name!=="Error"?e.name+": ":"")+(e.message||String(e)))}
+ try{await fn()}catch(e){if(e.name!=="NotFoundError")showErr((e.name&&e.name!=="Error"?e.name+": ":"")+(e.message||String(e))+(window.STEP?" ["+window.STEP+"]":""))}
  busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false);gate()}
 
 async function connect(kind){
