@@ -121,6 +121,17 @@ h3{font-size:14px;color:var(--mute);margin:20px 0 2px;font-weight:700}
 .tile.alarm b{color:var(--bad)}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .hz{color:var(--dim);font-size:13px;margin-left:auto}
+.eng{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0}
+.eng button{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-left:3px solid #444;border-radius:0 4px 4px 0;background:var(--bg2);-webkit-tap-highlight-color:transparent;min-width:0}
+.eng button b{display:block;font:italic 700 21px/1.15 var(--race)}
+.eng button span{color:var(--mute);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+.eng button.on{border-color:var(--ink);border-left-color:var(--acc);background:#222225}
+.eng button:focus-visible{outline:2px solid var(--acc2)}
+.rev{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.vr{font:italic 700 38px/1 var(--race)}
+input[type=range]{accent-color:var(--acc);width:200px;max-width:60vw}
+#bGas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bGas.held{background:var(--acc);color:#fff;border-color:var(--acc)}
 .rec{color:var(--bad);font-weight:800}
 canvas.graph{width:100%;height:210px;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -272,6 +283,15 @@ nav,.top,#toast,.noprint,section:not(#t-tools){display:none!important}
 <label class="field">Hűtővíz-riasztás e fölött: <input type="number" id="thr" min="60" max="130" inputmode="numeric"> °C</label>
 </div>
 </div>
+</div>
+<div class="card" id="sndCard">
+<h2>Motorhang</h2>
+<p class="lead">Valós időben számolt motorhang az élő adatokból: fordulatszám, gázpedál és töltőnyomás. Csatlakoztasd az iPadet Bluetooth-on az autó hangrendszeréhez, válassz motort, és kapcsold be. Szintetizált hang, nem felvétel: az egyes motortípusok jellegét utánozza.</p>
+<div class="eng" id="engList"></div>
+<div class="row"><button class="btn p" id="bSnd">Motorhang bekapcsolása</button><button class="btn" id="bGas">Gázt adok (tartsd nyomva)</button></div>
+<div class="field"><label class="field" style="margin:0">Hangerő <input type="range" id="sVol" min="0" max="100" step="1"></label><label class="chip"><input type="checkbox" id="sScale"> Fordulatszám igazítása a választott motorhoz</label></div>
+<div class="rev mt"><span class="vr" id="vRpm">–</span><span class="lead" style="margin:0" id="vTxt">Autó nélkül is kipróbálhatod: kapcsold be, és tartsd nyomva a gázt.</span></div>
+<p class="lead mt">Mérsékelt hangerőn használd: a forgalmat és a mentők szirénáját hallanod kell. Ha a képernyő lezár, a hang megáll. iPhone-on a néma kapcsoló elnémíthatja.</p>
 </div>
 </section>
 
@@ -491,7 +511,7 @@ function describe(c){const b=c.slice(0,5),d=D[b];return{t:d||(isStd(b)?"Szabván
 
 /* ================= Tárolás ================= */
 const ST={k:"motorter.v1",d:null,
- load(){try{this.d=JSON.parse(localStorage.getItem(this.k))||{}}catch(e){this.d={}}const d=this.d;d.veh=d.veh||{};d.hist=d.hist||[];d.acc=d.acc||[];d.set=Object.assign({sound:true,wake:true,fast:true,thr:105,tiles:DEF_TILES},d.set||{})},
+ load(){try{this.d=JSON.parse(localStorage.getItem(this.k))||{}}catch(e){this.d={}}const d=this.d;d.veh=d.veh||{};d.hist=d.hist||[];d.acc=d.acc||[];d.set=Object.assign({sound:true,wake:true,fast:true,thr:105,tiles:DEF_TILES,eng:"v8",vol:70,scale:true},d.set||{})},
  save(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}}};
 ST.load();
 
@@ -774,7 +794,7 @@ async function connect(kind){
  }catch(e){try{S.tr&&S.tr.close()}catch(x){}S.tr=null;S.conn=false;document.body.classList.remove("connected");setPill("Nincs kapcsolat");
   if(e&&e.name==="NotFoundError")log("· eszközválasztás megszakítva");else{toast(msgOf(e),"bad");log("! "+msgOf(e))}}
  finally{S.busy=false;$$("[data-conn]").forEach(b=>b.disabled=false);gate()}
- if(S.conn&&S.tab==="live")startLive()}
+ if(S.conn&&(S.tab==="live"||SND.on))startLive()}
 function lost(){if(!S.conn)return;S.conn=false;S.live=false;S.acc=false;S.crank=false;S.tr=null;document.body.classList.remove("connected");setPill("Nincs kapcsolat");toast("Megszakadt a kapcsolat az adapterrel.","bad");log("! kapcsolat megszakadt")}
 async function disconnect(){await stopLive();S.acc=false;S.crank=false;const tr=S.tr;S.conn=false;S.tr=null;try{tr&&tr.close()}catch(e){}document.body.classList.remove("connected");setPill("Nincs kapcsolat");applyHeader();log("· kapcsolat bontva")}
 function applyHeader(){if(S.conn){const p=prof();$("#carName").textContent=p.name;$("#carSub").textContent=[S.make&&S.model?S.make+" "+S.model:S.make,S.vin].filter(Boolean).join(", ")||"Alvázszám nem elérhető"}else{$("#carName").textContent="Motortér";$("#carSub").textContent="OBD-II diagnosztika bármilyen autóhoz"}}
@@ -799,7 +819,7 @@ async function op(fn,btn,noConn){
  if(!S.conn&&!noConn){toast("Előbb csatlakozz az adapterhez.");go("ov");return}
  S.busy=true;await stopLive();if(btn){btn.disabled=true;btn.classList.add("busy")}
  try{await fn()}catch(e){toast(msgOf(e),"bad");log("! "+msgOf(e))}
- finally{S.busy=false;if(btn){btn.disabled=false;btn.classList.remove("busy")}if(S.tab==="live"&&S.conn)startLive()}}
+ finally{S.busy=false;if(btn){btn.disabled=false;btn.classList.remove("busy")}if((S.tab==="live"||SND.on)&&S.conn)startLive()}}
 function gLink(c){return`<a href="https://www.google.com/search?q=${encodeURIComponent(((S.make||"")+" "+c).trim())}" target="_blank" rel="noopener">Keresés</a>`}
 function codeRow(c,kind){const d=describe(c);const cls=d.sev||(kind==="p"?"":"warn");const lab={s:"Tárolt",p:"Függő",pm:"Állandó"}[kind];
  return`<div class="dtc ${cls}"><code>${c}</code><div class="t">${esc(d.t)}</div><div class="tags"><span class="tag ${cls}">${lab}</span></div><div class="s">${esc(d.s)}.${d.sev==="bad"?" Ne halogasd, mielőbb vizsgáltasd ki.":""} ${gLink(c)}</div></div>`}
@@ -877,7 +897,7 @@ function decodeMulti(ms,g){const res={};
    if(res[p]==null){const v=d.f(m.d.slice(i+1,i+1+n));if(v!=null)res[p]=v}i+=1+n;if(g.length===1)break}}
  return res}
 async function startLive(){if(S.live||!S.conn||S.busy||S.acc)return;buildLive();wake(true);S.loopP=liveLoop()}
-async function stopLive(){S.live=false;if(S.loopP){try{await S.loopP}catch(e){}S.loopP=null}if(!S.acc)wake(false)}
+async function stopLive(){S.live=false;if(S.loopP){try{await S.loopP}catch(e){}S.loopP=null}if(!S.acc&&!SND.on)wake(false)}
 async function liveLoop(){
  S.live=true;const want=[...new Set([0x0C,0x0D,...tileList()])].filter(p=>P[p]&&(!S.sup.size||S.sup.has(p)));
  const fast=ST.d.set.fast&&S.can,bat=want.filter(p=>!P[p].solo);let groups=[];
@@ -888,6 +908,7 @@ async function liveLoop(){
  while(S.live&&S.conn){
   if(!groups.length){toast("Az autó egyik kiválasztott adatot sem adja meg.","bad");break}
   for(const g of [...groups]){if(!S.live)break;
+   if(SND.on){const f=SND.single||!fast?[0x0C]:[0x0C,loadPid(),0x0B].filter((q,i,a)=>q!=null&&a.indexOf(q)===i&&(!S.sup.size||S.sup.has(q)));try{const r=await obd("01"+f.map(hex2).join(""),3000,true);const got=decodeMulti(r,f);if(f.length>1&&!Object.keys(got).length)SND.single=true;for(const q in got)setVal(+q,got[q])}catch(e){if(!S.conn)break}}
    let ms;try{ms=await obd("01"+g.map(hex2).join(""),3500,true)}catch(e){if(!S.conn)break;continue}
    const got=decodeMulti(ms,g);
    if(g.length>1&&!Object.keys(got).length){groups=groups.flatMap(x=>x===g?g.map(p=>[p]):[x]);log("· több adatos lekérdezés nem ment, egyenként folytatom");continue}
@@ -972,7 +993,7 @@ function renderChips(){$("#chips").innerHTML=Object.keys(P).map(Number).filter(p
 
 /* ================= Navigáció és események ================= */
 function go(t){if(S.tab===t)return;const prev=S.tab;S.tab=t;
- if(prev==="live")stopLive();if(prev==="test"){S.crank=false}
+ if(prev==="live"&&!SND.on)stopLive();if(prev==="test"){S.crank=false}
  $$("section").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
  if(t==="live"){ensureAudio();if(S.conn)startLive()}
  if(t==="tools"){renderLog();renderVeh();renderReport()}
@@ -1033,6 +1054,85 @@ function gate(){let fr=false;try{fr=window.top!==window}catch(e){fr=true}
  if(!navigator.bluetooth){ble.disabled=true;$("#hBle").textContent="Ebben a böngészőben nincs Bluetooth. iPaden és iPhone-on a Bluefy böngészőt használd."}
  else if(fr)$("#hBle").textContent="Beágyazott nézetben a Bluetooth nem mindig működik. Ha nem jelenik meg az eszközválasztó, nyisd meg az oldalt a saját címén.";
  if(!navigator.serial){usb.disabled=true;$("#hUsb").textContent="Csak számítógépen, Chrome vagy Edge böngészőben érhető el."}}
+/* ================= Motorhang ================= */
+const ENGS=[
+{id:"v8",n:"Amerikai V8",d:"Mély, dübörgő izomautó-hang",ppr:4,idle:750,red:6500,wave:"sawtooth",main:.55,sub:.6,harm:.12,amR:.25,am:.55,noise:.35,nMul:1.5,lp:[450,2400,2200],dist:2.2,turbo:0,pops:.45,clat:0},
+{id:"v12",n:"Olasz V12",d:"Magas, sikoltó szuperautó",ppr:6,idle:1000,red:8800,wave:"sawtooth",main:.6,sub:.08,harm:.35,amR:0,am:0,noise:.2,nMul:2,lp:[900,5500,2500],dist:1.6,turbo:0,pops:.15,clat:0},
+{id:"f1",n:"Forma–1 V10",d:"Éles, nagyon magas fordulat",ppr:5,idle:4000,red:18000,wave:"sawtooth",main:.55,sub:.05,harm:.45,amR:0,am:0,noise:.15,nMul:2.5,lp:[2000,7000,2000],dist:1.8,turbo:0,pops:0,clat:0},
+{id:"i6",n:"Japán soros 6 turbó",d:"Selymes hang, turbósüvítés, lefúvatás",ppr:3,idle:850,red:7500,wave:"sawtooth",main:.6,sub:.1,harm:.3,amR:0,am:0,noise:.3,nMul:2,lp:[700,4200,2000],dist:1.8,turbo:1,pops:.2,clat:0,bov:1},
+{id:"b6",n:"Boxer 6",d:"Fémes, reszelős sportautó",ppr:3,idle:900,red:9000,wave:"square",main:.45,sub:.3,harm:.3,amR:.5,am:.25,noise:.3,nMul:2.2,lp:[800,5000,2200],dist:2,turbo:0,pops:.25,clat:0},
+{id:"rot",n:"Wankel",d:"Berregő, forgódugattyús motor",ppr:2,idle:1000,red:9000,wave:"square",main:.5,sub:.2,harm:.35,amR:1,am:.35,noise:.25,nMul:3,lp:[900,5000,2000],dist:2.5,turbo:0,pops:.5,clat:0},
+{id:"rally",n:"Raliautó",d:"4 henger turbó, durrogással",ppr:2,idle:1000,red:7500,wave:"sawtooth",main:.55,sub:.2,harm:.3,amR:.5,am:.3,noise:.45,nMul:1.8,lp:[600,3800,2600],dist:3,turbo:1,pops:1,clat:0,bov:1},
+{id:"dsl",n:"Dízel, kiemelve",d:"A saját autód jellege, felerősítve",ppr:2,idle:750,red:4600,wave:"sawtooth",main:.5,sub:.3,harm:.2,amR:.5,am:.2,noise:.3,nMul:1.2,lp:[400,1800,1800],dist:2,turbo:.6,pops:0,clat:.5}];
+const SND={on:false,ctx:null,m:null,g:null,p:null,nb:null,vr:0,gas:false,load:0,peak:0,prevRaw:0,lift:-9,lmin:null,boost:0,tk:0,single:false};
+function curve(k){const n=1024,c=new Float32Array(n),t=Math.tanh(k);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/t}return c}
+function sp(prm,v,tc=.06){try{prm.setTargetAtTime(v,SND.ctx.currentTime,tc)}catch(e){prm.value=v}}
+function loadPid(){return[0x49,0x11,0x04].find(p=>!S.sup.size||S.sup.has(p))}
+function engTear(){const g=SND.g;if(!g)return;g.list.forEach(n=>{try{n.stop()}catch(e){}});try{g.out.disconnect();if(g.tg)g.tg.disconnect()}catch(e){}SND.g=null}
+function engBuild(){
+ const c=SND.ctx,p=SND.p;engTear();
+ const O=(type,f)=>{const o=c.createOscillator();o.type=type;o.frequency.value=f||50;o.start();return o},Gn=v=>{const g=c.createGain();g.gain.value=v;return g};
+ const N=()=>{const s=c.createBufferSource();s.buffer=SND.nb;s.loop=true;s.start(0,Math.random()*1.5);return s};
+ const pre=Gn(.5),ws=c.createWaveShaper(),lp=c.createBiquadFilter(),out=Gn(0);ws.curve=curve(p.dist);ws.oversample="2x";lp.type="lowpass";lp.Q.value=.9;
+ pre.connect(ws);ws.connect(lp);lp.connect(out);out.connect(SND.m);
+ const o1=O(p.wave),g1=Gn(p.main);o1.connect(g1);g1.connect(pre);
+ const o2=O("triangle"),g2=Gn(p.sub);o2.connect(g2);g2.connect(pre);
+ const o3=O("square"),g3=Gn(p.harm*.5);o3.connect(g3);g3.connect(pre);
+ const lfo=O("square"),lg=Gn(p.main*p.am);lfo.connect(lg);lg.connect(g1.gain);
+ const ns=N(),bp=c.createBiquadFilter(),gn=Gn(p.noise*.5),nm=O("sine"),nmg=Gn(p.noise*.45);bp.type="bandpass";bp.Q.value=.9;ns.connect(bp);bp.connect(gn);gn.connect(pre);nm.connect(nmg);nmg.connect(gn.gain);
+ const G={o1,o2,o3,lfo,nm,bp,lp,out,list:[o1,o2,o3,lfo,ns,nm]};
+ if(p.clat){const cs=N(),hp=c.createBiquadFilter(),gc=Gn(0),sq=O("square"),sg=Gn(p.clat*.12);hp.type="highpass";hp.frequency.value=2600;cs.connect(hp);hp.connect(gc);gc.connect(out);sq.connect(sg);sg.connect(gc.gain);G.sq=sq;G.list.push(cs,sq)}
+ if(p.turbo){const to=O("sine",2000),tg=Gn(0);to.connect(tg);tg.connect(SND.m);G.to=to;G.tg=tg;G.list.push(to)}
+ SND.g=G}
+function burst(dur,f1,f2,q,amp,type){const c=SND.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.nb;f.type=type||"bandpass";f.Q.value=q;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(SND.m);s.start(t,Math.random()*1.5,dur+.05)}
+function pop(){const a=(.5+Math.random()*.5)*SND.p.pops,c=SND.ctx,t=c.currentTime;burst(.05+Math.random()*.05,700+Math.random()*900,300,1.2,.9*a);
+ const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.08);g.gain.setValueAtTime(.6*a,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(SND.m);o.start(t);o.stop(t+.1)}
+function engTick(){
+ if(!SND.on||!SND.g)return;const p=SND.p,real=S.conn&&S.live&&S.last[0x0C]!=null&&!SND.gas;let load;
+ if(real){const cr=S.last[0x0C],ci=750,cx=redline();
+  const tgt=ST.d.set.scale?p.idle+Math.max(0,Math.min(1.06,(cr-ci)/Math.max(500,cx-ci)))*(p.red-p.idle):cr;
+  const lq=loadPid(),lv=lq!=null?S.last[lq]:null;
+  if(lv!=null){SND.lmin=SND.lmin==null?lv:Math.min(SND.lmin,lv);load=Math.max(0,Math.min(1,(lv-SND.lmin)/Math.max(10,100-SND.lmin)))}else load=0;
+  const map=S.last[0x0B];SND.boost+=((map!=null?Math.max(0,Math.min(1,(map-100)/140)):load*.6)-SND.boost)*.3;
+  SND.vr+=(tgt-SND.vr)*.35;$("#vTxt").textContent="Az autó élő adatai alapján ("+Math.round(cr)+" 1/perc a valóságban).";}
+ else{load=SND.gas?1:0;
+  if(SND.gas&&SND.vr>p.red*.985)SND.vr-=p.red*.06;else SND.vr+=((SND.gas?p.red:p.idle)-SND.vr)*(SND.gas?.05:.04);
+  SND.boost+=((SND.gas?Math.min(1,(SND.vr-p.idle)/(p.red-p.idle)*1.3):0)-SND.boost)*.08;
+  $("#vTxt").textContent=S.conn&&S.live?"Próbagáz, a gomb elengedése után visszaáll az autó adataira.":(S.conn?"Az élő adatok az Élő adatok fülön indulnak el.":"Próbamód: nincs kapcsolat az autóval.")}
+ SND.load+=(load-SND.load)*.3;SND.peak=Math.max(load,SND.peak*.93);
+ const vr=Math.max(p.idle*.6,SND.vr),rn=Math.max(0,Math.min(1,(vr-p.idle)/(p.red-p.idle))),L=SND.load,g=SND.g,t=SND.ctx.currentTime;
+ const f0=vr/60*p.ppr*(1+(Math.random()-.5)*.012*(1-rn));
+ sp(g.o1.frequency,f0);sp(g.o2.frequency,f0*.5);sp(g.o3.frequency,f0*2);sp(g.lfo.frequency,Math.max(.5,f0*(p.amR||.5)));sp(g.nm.frequency,f0);
+ sp(g.bp.frequency,Math.min(8000,Math.max(120,f0*p.nMul)));if(g.sq)sp(g.sq.frequency,f0);
+ sp(g.lp.frequency,Math.min(16000,p.lp[0]+p.lp[1]*rn+p.lp[2]*L));sp(g.out.gain,.22+.4*L+.28*rn);
+ if(g.to){sp(g.to.frequency,1800+SND.boost*7000);sp(g.tg.gain,p.turbo*.035*SND.boost*SND.boost)}
+ if(p.bov&&SND.peak>.5&&load<.15&&SND.boost>.35){burst(.45,3200,900,1.4,.35);SND.boost*=.3;SND.peak=0}
+ if(load<.08&&SND.prevRaw>=.08)SND.lift=t;
+ if(p.pops&&load<.08&&rn>.2&&t-SND.lift<2.2&&Math.random()<p.pops*.22)pop();
+ SND.prevRaw=load;$("#vRpm").textContent=Math.round(vr).toLocaleString("hu-HU")+" 1/perc"}
+async function sndOn(){
+ if(SND.on)return;
+ try{if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error("ez a böngésző nem támogatja");SND.ctx=new C();
+   const n=SND.ctx.createBuffer(1,SND.ctx.sampleRate*2,SND.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.nb=n;
+   SND.m=SND.ctx.createGain();const cp=SND.ctx.createDynamicsCompressor();SND.m.connect(cp);cp.connect(SND.ctx.destination)}
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  await SND.ctx.resume();SND.m.gain.value=ST.d.set.vol/100;SND.p=ENGS.find(e=>e.id===ST.d.set.eng)||ENGS[0];SND.vr=SND.p.idle;SND.lmin=null;SND.single=false;engBuild();
+  SND.on=true;clearInterval(SND.tk);SND.tk=setInterval(engTick,40);wake(true);
+  const b=$("#bSnd");b.textContent="Motorhang kikapcsolása";b.classList.remove("p");
+  if(S.conn&&!S.live&&!S.busy&&!S.acc)startLive()}catch(e){toast("A hang nem indítható: "+msgOf(e),"bad")}}
+function sndOff(){if(!SND.on)return;SND.on=false;SND.gas=false;clearInterval(SND.tk);if(SND.g)sp(SND.g.out.gain,0,.05);
+ setTimeout(()=>{if(!SND.on){engTear();try{SND.ctx.suspend()}catch(e){}}},350);
+ const b=$("#bSnd");b.textContent="Motorhang bekapcsolása";b.classList.add("p");$("#vRpm").textContent="–";if(S.tab!=="live")stopLive()}
+function renderEng(){$("#engList").innerHTML=ENGS.map(e=>`<button data-e="${e.id}" class="${e.id===ST.d.set.eng?"on":""}" aria-pressed="${e.id===ST.d.set.eng}"><b>${e.n}</b><span>${e.d}</span></button>`).join("")}
+$("#engList").addEventListener("click",ev=>{const b=ev.target.closest("[data-e]");if(!b)return;ST.d.set.eng=b.dataset.e;ST.save();renderEng();
+ if(SND.on){const o=SND.p,n=ENGS.find(e=>e.id===b.dataset.e);SND.vr=n.idle+(SND.vr-o.idle)/(o.red-o.idle)*(n.red-n.idle);SND.p=n;engBuild()}});
+$("#bSnd").onclick=()=>SND.on?sndOff():sndOn();
+const gasOn=e=>{e.preventDefault();if(!SND.on)sndOn();SND.gas=true;$("#bGas").classList.add("held")},gasOff=()=>{SND.gas=false;$("#bGas").classList.remove("held")};
+$("#bGas").addEventListener("pointerdown",gasOn);["pointerup","pointercancel","pointerleave"].forEach(t=>$("#bGas").addEventListener(t,gasOff));$("#bGas").addEventListener("contextmenu",e=>e.preventDefault());
+$("#sVol").value=ST.d.set.vol;$("#sVol").addEventListener("input",e=>{ST.d.set.vol=+e.target.value;if(SND.m)SND.m.gain.value=ST.d.set.vol/100});$("#sVol").addEventListener("change",()=>ST.save());
+$("#sScale").checked=ST.d.set.scale;$("#sScale").addEventListener("change",e=>{ST.d.set.scale=e.target.checked;ST.save()});
+renderEng();
+
 gate();initSettings();renderHist();renderAcc();renderReport();requestAnimationFrame(anim);
 window.addEventListener("resize",()=>{S.gDirty=true});
 </script>
